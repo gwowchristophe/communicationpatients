@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Tableau de communication – v2.2 (corps sur un écran, AZERTY)</title>
+<title>Tableau de communication – v2.3 (complet, AZERTY)</title>
 <meta name="claude:search" content="Prototype de tableau de communication à boutons pour patients de soins intensifs, utilisable sur téléphone. Le patient touche de grands boutons pour signaler une douleur (corps, intensité, sensation) ou un inconfort (position, confort, bouche). Sobre, très contrasté, grands boutons.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -12,27 +12,32 @@
 html,body{height:100%;margin:0}body{height:100dvh}
 body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
-header{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:8px;padding:10px;background:var(--bg)}
-header button{min-height:56px;border-radius:14px;border:2px solid var(--bd);background:var(--card);color:var(--ink);font-weight:700;font-size:15px;line-height:1.1;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:8px;padding:10px 10px 6px;background:var(--bg)}
+header button{min-height:54px;border-radius:14px;border:2px solid var(--bd);background:var(--card);color:var(--ink);font-weight:700;font-size:15px;line-height:1.1;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 header button span{font-size:22px}
 header button:disabled{opacity:.35}
 #stop{background:var(--stop);border-color:var(--stop);color:#fff}
-main{flex:1;display:flex;flex-direction:column;padding:4px 12px 16px;gap:12px;min-height:0}
-h1{margin:4px 2px 0;font-size:23px;line-height:1.22}
-.grid{flex:1;display:grid;gap:12px;grid-auto-rows:1fr;grid-template-columns:1fr}
+.flash{display:flex;gap:6px;padding:0 10px 8px;overflow-x:auto;flex:none;background:var(--bg)}
+.flash button{flex:1 0 auto;min-height:42px;padding:0 10px;border-radius:12px;border:2px solid var(--bd);background:var(--card);color:var(--ink);font-weight:700;font-size:14px;font-family:inherit;white-space:nowrap}
+.flash button:active{background:var(--pri);color:#fff;border-color:var(--pri)}
+main{flex:1;display:flex;flex-direction:column;padding:2px 12px 16px;gap:10px;min-height:0;overflow-y:auto}
+h1{margin:2px 2px 0;font-size:22px;line-height:1.22}
+.grid{flex:1;display:grid;gap:10px;grid-auto-rows:minmax(84px,1fr);grid-template-columns:1fr}
 .grid.c2{grid-template-columns:1fr 1fr}
-.t{border-radius:20px;border:2px solid var(--bd);background:var(--card);color:var(--ink);font-weight:700;font-size:21px;line-height:1.2;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px;min-height:92px;text-align:center}
-.t i{font-style:normal;font-size:38px}
+.t{border-radius:18px;border:2px solid var(--bd);background:var(--card);color:var(--ink);font-weight:700;font-size:19px;line-height:1.18;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:10px;text-align:center}
+.t i{font-style:normal;font-size:34px}
 .t:active,.t:focus-visible{background:var(--pri);color:#fff;border-color:var(--pri);outline:none}
-.big .t{font-size:26px}.big .t i{font-size:56px}
-.n{min-height:64px}.n i{font-size:26px}
-.hint{margin:0 2px;color:var(--mut);font-size:15px}
-svg{width:100%;flex:1;min-height:0;display:block}
+.big .t{font-size:23px}.big .t i{font-size:48px}
+.n{min-height:58px}.n i{font-size:24px}
+.hint{margin:0 2px;color:var(--mut);font-size:14px}
+svg{width:100%;flex:1;min-height:240px;display:block}
 .z{fill:var(--zone);stroke:var(--bd);stroke-width:2;cursor:pointer}
 .z:active{fill:var(--sel)}
 svg text{fill:var(--mut);font:700 17px system-ui,sans-serif;text-anchor:middle;pointer-events:none}
 .sum{flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:8px 4px}
-.sum p{margin:0;font-size:32px;line-height:1.2;font-weight:800}
+.sum p{margin:0;font-size:30px;line-height:1.2;font-weight:800}
+.sum p:first-child{font-size:18px;color:var(--mut);font-weight:700}
+.actRow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tx{min-height:72px;border:3px solid var(--pri);border-radius:16px;background:var(--card);padding:12px 14px;font-size:30px;font-weight:700;line-height:1.2;word-break:break-word}
 .kb{flex:1;display:flex;flex-direction:column;gap:6px;min-height:0}.kr{flex:1;display:flex;gap:5px;justify-content:center}.kr button{flex:0 0 calc((100% - 45px)/10);border-radius:10px;border:2px solid var(--bd);background:var(--card);color:var(--ink);font-weight:700;font-size:24px;font-family:inherit;padding:0}.kr button:active{background:var(--pri);color:#fff}
 .abc button,.row3 button{border-radius:12px;border:2px solid var(--bd);background:var(--card);color:var(--ink);font-weight:700;font-size:26px;font-family:inherit;min-height:56px;padding:0}
@@ -52,13 +57,13 @@ svg text{fill:var(--mut);font:700 17px system-ui,sans-serif;text-anchor:middle;p
 .kbm .kr{gap:5px}.kbm .kr button{font-size:clamp(20px,4.6vw,38px)}
 .kr button.w2{flex-basis:calc((100% - 45px)/5 + 5px);font-size:clamp(14px,2.8vw,24px)}
 .kr button.ctl{border-color:var(--pri)}.kr button.ok{background:var(--pri);color:#fff}
-.rot{display:none;flex:1;align-items:center;justify-content:center;text-align:center;flex-direction:column;gap:14px;font-size:24px;font-weight:700;padding:24px}.rot i{font-style:normal;font-size:64px}
+.abcL{display:none}
 @media (orientation:portrait){.lo,.abcL{display:none}}
-@media (orientation:landscape){body.kbd header{display:none}.abcP{display:none}}
+@media (orientation:landscape){body.kbd header,body.kbd .flash{display:none}.abcP{display:none}}
 .ov{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;color:#fff;font-weight:800}
 .ov.on{display:flex}
 #ostop{background:var(--stop)}
-.ov b{font-size:52px;line-height:1.1}.ov span{font-size:22px}.ov small{font-size:14px;font-weight:600;opacity:.9}
+.ov b{font-size:52px;line-height:1.1}.ov span{font-size:22px}
 .ov button{margin-top:10px;min-height:56px;padding:0 28px;border-radius:14px;border:2px solid #fff;background:transparent;color:#fff;font-weight:700;font-size:18px;font-family:inherit}
 </style>
 </head>
@@ -68,6 +73,13 @@ svg text{fill:var(--mut);font:700 17px system-ui,sans-serif;text-anchor:middle;p
 <button id="home" data-a="home"><span>🏠</span>Accueil</button>
 <button id="stop" data-a="stop"><span>🛑</span>STOP</button>
 </header>
+<nav class="flash" aria-label="Réponses rapides">
+  <button data-a="flash" data-v="Oui.">👍 Oui</button>
+  <button data-a="flash" data-v="Non.">👎 Non</button>
+  <button data-a="flash" data-v="Je ne sais pas.">🤷 Je ne sais pas</button>
+  <button data-a="flash" data-v="Je comprends.">✅ Je comprends</button>
+  <button data-a="flash" data-v="Ça ne va pas.">⚠️ Ça ne va pas</button>
+</nav>
 <main id="m"></main>
 <div class="ov" id="ostop"><b>🛑 STOP</b><span>Merci d’arrêter.</span><button data-a="close">Fermer</button></div>
 <script>
@@ -80,23 +92,59 @@ home:{t:"J’ai une question / demande à propos de :",big:1,noOther:1,i:[
 sante:{t:"Moi et Ma Santé",big:1,noOther:1,i:[
   ["😣","Inconfort","inconfort"],
   ["🤒","Douleur","body:douleur"],
-  ["🩺","Question médicale","abc:med"]
+  ["🩺","Question médicale","soignant"],
+  ["🫁","Symptômes","symptomes"],
+  ["🏥","Soins & opération","soins"]
+]},
+soignant:{t:"Question médicale – Parler à :",big:1,i:[
+  ["👨‍⚕️","Médecin","abc:med:Médecin"],
+  ["👩‍⚕️","Infirmière / Infirmier","abc:med:Infirmière / Infirmier"],
+  ["🦴","Kinésithérapeute","abc:med:Kinésithérapeute"],
+  ["🧠","Psychologue","abc:med:Psychologue"]
+]},
+symptomes:{t:"Symptômes",i:[
+  ["😮‍💨","Difficulté à respirer","=J’ai du mal à respirer."],
+  ["🤢","Nausée / vomissements","=J’ai des nausées ou envie de vomir."],
+  ["💫","Vertiges","=J’ai des vertiges / la tête qui tourne."],
+  ["🌡️","Fièvre","=J’ai l’impression d’avoir de la fièvre."],
+  ["🥶","Tremblements","=J’ai des tremblements."],
+  ["🥤","Difficulté à avaler","=J’ai du mal à avaler."],
+  ["👁️","Troubles de la vue","=J’ai du mal à voir."],
+  ["👂","Troubles de l’audition","=J’ai du mal à entendre."],
+  ["🪫","Faiblesse / malaise","=Je me sens très faible / au bord du malaise."]
+]},
+soins:{t:"Soins & opération",i:[
+  ["💧","Perfusion / cathéter","=Question ou gêne : perfusion / cathéter."],
+  ["🧪","Prise de sang","=Question : prise de sang."],
+  ["🩹","Pansement / cicatrice","=Question ou gêne : pansement / cicatrice."],
+  ["🔌","Sonde / drain","=Question ou gêne : sonde / drain."],
+  ["🫀","Électrodes / oxymètre","=Gêne : électrodes / oxymètre / brassard."],
+  ["😷","Masque / oxygène","=Gêne ou question : masque / oxygène."],
+  ["🛏️","Bloc / réveil / soins intensifs","=Question sur le bloc, le réveil ou les soins intensifs."],
+  ["🪪","Bracelet / identité","=Vérification : bracelet d’identité."]
 ]},
 famille:{t:"Ma famille",big:1,i:[
-  ["💑","Époux(se)","abc:fam:Époux(se)"],
-  ["👶","Fils / Fille","abc:fam:Fils / Fille"],
-  ["🧑","Frère / Sœur","abc:fam:Frère / Sœur"]
+  ["💑","Époux(se)","fam_act:Époux(se)"],
+  ["👶","Fils / Fille","fam_act:Fils / Fille"],
+  ["🧑","Frère / Sœur","fam_act:Frère / Sœur"]
 ]},
 admin:{t:"Administratif",big:1,noOther:1,i:[
-  ["🏠","Maison","abc:adm:Maison"],
-  ["💼","Travail","abc:adm:Travail"],
-  ["💶","Financier","abc:adm:Financier"],
-  ["📋","Administratif autre","abc:adm:Administratif autre"]
+  ["🏠","Maison","adm_act:Maison"],
+  ["💼","Travail","adm_act:Travail"],
+  ["💶","Financier","adm_act:Financier"],
+  ["📋","Administratif autre","adm_act:Administratif autre"]
 ]},
 inconfort:{t:"Inconfort",big:1,i:[
   ["🛏️","Position","position"],
   ["🛋️","Confort","confort"],
-  ["😮‍💨","Bouche","bouche"]
+  ["😮‍💨","Bouche","bouche"],
+  ["🔊","Environnement / Bruit","env"]
+]},
+env:{t:"Environnement / Bruit",i:[
+  ["🔇","Trop bruyant","=Il y a trop de bruit autour de moi."],
+  ["🔔","Sonnette","=J’ai besoin de la sonnette à portée."],
+  ["🎵","Musique","=Je voudrais de la musique."],
+  ["📺","Télé / tablette","=Je voudrais la télé ou ma tablette."]
 ]},
 position:{t:"Position",i:[
   ["⬅️","Me tourner sur le côté gauche","=Je voudrais qu’on me tourne sur mon côté gauche."],
@@ -129,7 +177,11 @@ const AT={
   zoneM:"Quel membre ?",
   sens:"Comment ça fait ?"
 };
-const SENS=[["📌","Piqûre"],["🔥","Brûlure"],["🐜","Ça gratte"],["🧊","Engourdissement"],["🌫️","Douleur sourde"]];
+const SENS=[
+  ["📌","Piqûre"],["🔥","Brûlure"],["🐜","Ça gratte"],["🧊","Engourdissement"],
+  ["🌫️","Douleur sourde"],["⚡","Douleur lancinante"],["➡️","Douleur irradiante"],
+  ["⏱️","Douleur constante"],["🔁","Douleur intermittente"]
+];
 const FACES=["😀","🙂","🙂","😐","😐","😟","😟","😣","😣","😭","😭"];
 let st=[{s:"home"}];
 const cur=()=>st[st.length-1];
@@ -153,6 +205,19 @@ function kbHTML(s){
  if(!abc)return row+`<div class="kb">${AZ.map((r,i)=>KR(r,i==2)).join("")}</div>`;
  return row+`<div class="abcP"><div class="abc">${LET.split("").map(KB).join("")}</div><div class="row3"><button data-a="key" data-v=" ">Espace</button><button data-a="del">⌫</button><button class="ok" data-a="done">✅ Terminé</button></div></div><div class="kb abcL">${[LET.slice(0,10),LET.slice(10,20),LET.slice(20)].map((r,i)=>KR(r,i==2)).join("")}</div>`;
 }
+function actionMenu(title,prefix,sub){
+ const items=prefix==="fam_act"
+  ?[["📞","Appeler","=Je voudrais appeler : "+sub+"."],["🚪","Demander une visite","=Question sur la visite de : "+sub+"."],["💬","Donner / avoir des nouvelles","=Nouvelles concernant : "+sub+"."],["✍️","Écrire un message","abc:fam:"+sub]]
+  :[["📁","Documents / justificatif","=Demande de document pour : "+sub+"."],["💳","Facture / mutuelle","=Question financière / mutuelle : "+sub+"."],["📅","Délai / rendez-vous","=Question de délai / rendez-vous : "+sub+"."],["✍️","Écrire une demande","abc:adm:"+sub]];
+ return `<h1>${title} – ${sub}</h1><div class="grid c2 big">`+
+  items.map(x=>`<button class="t" data-a="act" data-v="${x[2]}"><i>${x[0]}</i>${x[1]}</button>`).join("")+"</div>";
+}
+function speak(lines){
+ if(!("speechSynthesis"in window))return;
+ window.speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(lines.slice(1).join(". ")||lines[0]);
+ u.lang="fr-FR";window.speechSynthesis.speak(u);
+}
 function draw(){
  const s=cur(),m=document.getElementById("m"),T0=T[s.s];let h="";
  document.getElementById("back").disabled=st.length<2;
@@ -162,9 +227,10 @@ function draw(){
   const n=T0.i.length+(showOther?1:0);
   h=`<h1>${T0.t}</h1><div class="grid ${n>3?"c2":""} ${T0.big?"big":""}">`+
     T0.i.map((x,k)=>`<button class="t" data-a="item" data-k="${k}"><i>${x[0]}</i>${x[1]}</button>`).join("")+
-    (showOther?'<button class="t" data-a="other"><i>❔</i>Autre</button>':"")+
-    "</div>";
- }else if(s.s==="body"){
+    (showOther?'<button class="t" data-a="other"><i>❔</i>Autre</button>':"")+"</div>";
+ }else if(s.s==="fam_act")h=actionMenu("Ma famille","fam_act",s.sub);
+ else if(s.s==="adm_act")h=actionMenu("Administratif","adm_act",s.sub);
+ else if(s.s==="body"){
   h=`<h1>${s.k==="douleur"?"Où avez-vous mal ?":"Quel membre déplacer ?"}</h1><svg viewBox="0 0 300 600" role="img" aria-label="Schéma du corps">${zones()}</svg><button class="t n" data-a="zone" data-v="Autre endroit"><i>❔</i>Autre endroit</button>`;
  }else if(s.s==="int"){
   h=`<h1>Quelle intensité ?</h1><div class="grid c2" style="grid-template-columns:repeat(3,1fr)">`+FACES.map((f,k)=>`<button class="t" style="border-color:hsl(${120-k*12} 65% 40%);border-width:4px" data-a="int" data-v="${k}"><i>${f}</i>${k}</button>`).join("")+"</div><p class='hint'>0 = aucune douleur · 10 = douleur extrême</p>";
@@ -173,7 +239,7 @@ function draw(){
  }else if(s.s==="abc"||s.s==="kbd"){
   h=kbHTML(s);
  }else if(s.s==="sum"){
-  h=`<h1>Votre demande</h1><div class="sum">`+s.l.map(x=>`<p>${x}</p>`).join("")+`</div><button class="t n" data-a="home"><i>❌</i>Erreur, recommencer</button>`;
+  h=`<h1>Votre demande</h1><div class="sum">`+s.l.map(x=>`<p>${x}</p>`).join("")+`</div><div class="actRow"><button class="t n" data-a="speak"><i>🔊</i>Lire</button><button class="t n" data-a="home"><i>❌</i>Recommencer</button></div>`;
  }
  const kk=s.s==="kbd"||s.s==="abc";document.body.classList.toggle("kbd",kk);m.className=kk?"kbm":"";
  m.innerHTML=h;window.scrollTo(0,0);
@@ -184,16 +250,21 @@ document.addEventListener("click",e=>{
  const a=b.dataset.a,v=b.dataset.v,s=cur();
  if(a==="back"){if(st.length>1){st.pop();draw()}}
  else if(a==="home"){st=[{s:"home"}];draw()}
+ else if(a==="flash")go({s:"sum",l:["Réponse rapide",v]});
+ else if(a==="speak")speak(s.l);
  else if(a==="other")go({s:"abc",k:"other",cat:T[s.s]?.t||"Demande",txt:""});
  else if(a==="stop")document.getElementById("ostop").classList.add("on");
  else if(a==="close")document.querySelectorAll(".ov").forEach(o=>o.classList.remove("on"));
+ else if(a==="act"){
+  if(v[0]==="=")go({s:"sum",l:[s.sub,v.slice(1)]});
+  else{const p=v.split(":");go({s:p[0],k:p[1],sub:p[2]||"",txt:""});}
+ }
  else if(a==="item"){
-  const item=T[s.s].i[b.dataset.k],x=item[2];
+  const x=T[s.s].i[b.dataset.k][2];
   if(x[0]==="=")go({s:"sum",l:[T[s.s].t,x.slice(1)]});
-  else if(x.startsWith("abc:")||x.startsWith("kbd:")){
-   const p=x.split(":");
-   go({s:p[0],k:p[1],cat:T[s.s].t,sub:p[2]||"",txt:""});
-  }
+  else if(x.startsWith("fam_act:"))go({s:"fam_act",sub:x.slice(8)});
+  else if(x.startsWith("adm_act:"))go({s:"adm_act",sub:x.slice(8)});
+  else if(x.startsWith("abc:")||x.startsWith("kbd:")){const p=x.split(":");go({s:p[0],k:p[1],cat:T[s.s].t,sub:p[2]||"",txt:""});}
   else if(x.startsWith("body:"))go({s:"body",k:x.slice(5)});
   else go({s:x});
  }
@@ -204,8 +275,8 @@ document.addEventListener("click",e=>{
  else if(a==="key"){if(s.txt.length<120){s.txt+=v;const e=document.getElementById("tx");e.textContent=s.txt;e.scrollLeft=e.scrollWidth}}
  else if(a==="del"){s.txt=s.txt.slice(0,-1);const e=document.getElementById("tx");e.textContent=s.txt;e.scrollLeft=e.scrollWidth}
  else if(a==="done"){const t=s.txt.trim();if(!t)return;
-  if(s.k==="say")go({s:"sum",l:[t]});
-  else if(s.k==="med")go({s:"sum",l:["Question médicale",t]});
+  if(s.k==="say")go({s:"sum",l:["Message",t]});
+  else if(s.k==="med")go({s:"sum",l:["Question médicale – "+s.sub,t]});
   else if(s.k==="fam")go({s:"sum",l:["Ma famille – "+s.sub,t]});
   else if(s.k==="adm")go({s:"sum",l:["Administratif – "+s.sub,t]});
   else if(s.k==="other")go({s:"sum",l:[s.cat||"Demande",t]});
