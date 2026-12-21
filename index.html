@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Tableau de communication – v2.4 (complet, AZERTY)</title>
+<title>Tableau de communication – v2.5 (FR / NL / EN, AZERTY)</title>
 <meta name="claude:search" content="Prototype de tableau de communication à boutons pour patients de soins intensifs, utilisable sur téléphone. Le patient touche de grands boutons pour signaler une douleur (corps, intensité, sensation) ou un inconfort (position, confort, bouche). Sobre, très contrasté, grands boutons.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -12,11 +12,14 @@
 html,body{height:100%;margin:0}body{height:100dvh}
 body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
-header{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:8px;padding:10px 10px 6px;background:var(--bg)}
-header button{min-height:54px;border-radius:14px;border:2px solid var(--bd);background:var(--card);color:var(--ink);font-weight:700;font-size:15px;line-height:1.1;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-header button span{font-size:22px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px 10px 6px;background:var(--bg)}
+header button{min-height:54px;border-radius:14px;border:2px solid var(--bd);background:var(--card);color:var(--ink);font-weight:700;font-size:14px;line-height:1.1;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+header button span{font-size:20px}
 header button:disabled{opacity:.35}
 #stop{background:var(--stop);border-color:var(--stop);color:#fff}
+.langBar{display:flex;gap:4px;padding:4px;border-radius:14px;border:2px solid var(--bd);background:var(--card);align-items:center;justify-content:center}
+.langBar button{flex:1;min-height:42px;border-radius:10px;border:0;background:transparent;color:var(--ink);font-weight:800;font-size:13px;font-family:inherit;padding:0}
+.langBar button.on{background:var(--pri);color:#fff}
 .flash{display:flex;gap:6px;padding:0 10px 8px;overflow-x:auto;flex:none;background:var(--bg)}
 .flash button{flex:1 0 auto;min-height:42px;padding:0 10px;border-radius:12px;border:2px solid var(--bd);background:var(--card);color:var(--ink);font-weight:700;font-size:14px;font-family:inherit;white-space:nowrap}
 .flash button:active{background:var(--pri);color:#fff;border-color:var(--pri)}
@@ -69,237 +72,57 @@ svg text{fill:var(--mut);font:700 17px system-ui,sans-serif;text-anchor:middle;p
 </head>
 <body>
 <header>
-<button id="back" data-a="back"><span>⬅️</span>Retour</button>
-<button id="home" data-a="home"><span>🏠</span>Accueil</button>
+<button id="back" data-a="back"><span>⬅️</span><span data-i18n="back">Retour</span></button>
+<button id="home" data-a="home"><span>🏠</span><span data-i18n="home">Accueil</span></button>
+<div class="langBar" role="group" aria-label="Langue">
+  <button data-lang="fr" class="on">FR</button>
+  <button data-lang="nl">NL</button>
+  <button data-lang="en">EN</button>
+</div>
 <button id="stop" data-a="stop"><span>🛑</span>STOP</button>
 </header>
-<nav class="flash" aria-label="Réponses rapides">
-  <button data-a="flash" data-v="Oui.">👍 Oui</button>
-  <button data-a="flash" data-v="Non.">👎 Non</button>
-  <button data-a="flash" data-v="Je ne sais pas.">🤷 Je ne sais pas</button>
-  <button data-a="flash" data-v="Je comprends.">✅ Je comprends</button>
-  <button data-a="flash" data-v="Ça ne va pas.">⚠️ Ça ne va pas</button>
-</nav>
+<nav class="flash" id="flash" aria-label="Réponses rapides"></nav>
 <main id="m"></main>
-<div class="ov" id="ostop"><b>🛑 STOP</b><span>Merci d’arrêter.</span><button data-a="close">Fermer</button></div>
+<div class="ov" id="ostop"><b>🛑 STOP</b><span id="stopMsg">Merci d’arrêter.</span><button data-a="close" id="stopClose">Fermer</button></div>
 <script>
-const T={
-home:{t:"J’ai une question / demande à propos de :",big:1,noOther:1,i:[
-  ["🩺","Moi et Ma Santé","sante"],
-  ["📞","Je veux contacter quelqu’un","contacter"],
-  ["📄","Administratif","admin"]
-]},
-contacter:{t:"Je veux contacter :",big:1,i:[
-  ["👨‍👩‍👧‍👦","Famille","famille"],
-  ["👨‍⚕️","Médecin","abc:ctc:Médecin"],
-  ["👩‍⚕️","Infirmier","abc:ctc:Infirmier"],
-  ["🤝","Assistant social","abc:ctc:Assistant social"],
-  ["🦴","Kiné","abc:ctc:Kiné"]
-]},
-famille:{t:"Ma famille",big:1,i:[
-  ["💑","Époux(se)","fam_act:Époux(se)"],
-  ["👶","Fils / Fille","fam_act:Fils / Fille"],
-  ["🧑","Frère / Sœur","fam_act:Frère / Sœur"]
-]},
-sante:{t:"Moi et Ma Santé",big:1,noOther:1,i:[
-  ["😣","Inconfort","inconfort"],
-  ["🤒","Douleur","body:douleur"],
-  ["🩺","Question médicale","soignant"],
-  ["🫁","Symptômes","symptomes"],
-  ["🏥","Soins & opération","soins"]
-]},
-soignant:{t:"Question médicale – Parler à :",big:1,i:[
-  ["👨‍⚕️","Médecin","abc:med:Médecin"],
-  ["👩‍⚕️","Infirmière / Infirmier","abc:med:Infirmière / Infirmier"],
-  ["🦴","Kinésithérapeute","abc:med:Kinésithérapeute"],
-  ["🧠","Psychologue","abc:med:Psychologue"]
-]},
-symptomes:{t:"Symptômes",i:[
-  ["😮‍💨","Difficulté à respirer","=J’ai du mal à respirer."],
-  ["🤢","Nausée / vomissements","=J’ai des nausées ou envie de vomir."],
-  ["💫","Vertiges","=J’ai des vertiges / la tête qui tourne."],
-  ["🌡️","Fièvre","=J’ai l’impression d’avoir de la fièvre."],
-  ["🥶","Tremblements","=J’ai des tremblements."],
-  ["🥤","Difficulté à avaler","=J’ai du mal à avaler."],
-  ["👁️","Troubles de la vue","=J’ai du mal à voir."],
-  ["👂","Troubles de l’audition","=J’ai du mal à entendre."],
-  ["🪫","Faiblesse / malaise","=Je me sens très faible / au bord du malaise."]
-]},
-soins:{t:"Soins & opération",i:[
-  ["💧","Perfusion / cathéter","=Question ou gêne : perfusion / cathéter."],
-  ["🧪","Prise de sang","=Question : prise de sang."],
-  ["🩹","Pansement / cicatrice","=Question ou gêne : pansement / cicatrice."],
-  ["🔌","Sonde / drain","=Question ou gêne : sonde / drain."],
-  ["🫀","Électrodes / oxymètre","=Gêne : électrodes / oxymètre / brassard."],
-  ["😷","Masque / oxygène","=Gêne ou question : masque / oxygène."],
-  ["🛏️","Bloc / réveil / soins intensifs","=Question sur le bloc, le réveil ou les soins intensifs."],
-  ["🪪","Bracelet / identité","=Vérification : bracelet d’identité."]
-]},
-admin:{t:"Administratif",big:1,noOther:1,i:[
-  ["🏠","Maison","adm_act:Maison"],
-  ["💼","Travail","adm_act:Travail"],
-  ["💶","Financier","adm_act:Financier"],
-  ["📋","Administratif autre","adm_act:Administratif autre"]
-]},
-inconfort:{t:"Inconfort",big:1,i:[
-  ["🛏️","Position","position"],
-  ["🛋️","Confort","confort"],
-  ["😮‍💨","Bouche","bouche"],
-  ["🔊","Environnement / Bruit","env"]
-]},
-env:{t:"Environnement / Bruit",i:[
-  ["🔇","Trop bruyant","=Il y a trop de bruit autour de moi."],
-  ["🔔","Sonnette","=J’ai besoin de la sonnette à portée."],
-  ["🎵","Musique","=Je voudrais de la musique."],
-  ["📺","Télé / tablette","=Je voudrais la télé ou ma tablette."]
-]},
-position:{t:"Position",i:[
-  ["⬅️","Me tourner sur le côté gauche","=Je voudrais qu’on me tourne sur mon côté gauche."],
-  ["➡️","Me tourner sur le côté droit","=Je voudrais qu’on me tourne sur mon côté droit."],
-  ["⬆️","Relever le lit","=Je voudrais qu’on relève le lit."],
-  ["⬇️","Abaisser le lit","=Je voudrais qu’on abaisse le lit."],
-  ["🦵","Déplacer un membre","body:membre"]
-]},
-confort:{t:"Confort",i:[
-  ["🥵","J’ai chaud","=J’ai chaud."],
-  ["🥶","J’ai froid","=J’ai froid."],
-  ["🛏️","Couverture","=Je voudrais une couverture."],
-  ["🛏️","Oreiller","=Je voudrais un oreiller."],
-  ["👓","Lunettes","=Je voudrais mes lunettes."],
-  ["💡","Plus de lumière","=Je voudrais plus de lumière."],
-  ["🌙","Moins de lumière","=Je voudrais moins de lumière."]
-]},
-bouche:{t:"Bouche",big:1,i:[
-  ["💧","Bouche sèche","=J’ai la bouche sèche."],
-  ["😮‍💨","Aspirer","=J’ai besoin qu’on m’aspire."]
-]}
-};
-const AT={
-  say:"Écrivez votre message",
-  ctc:"Précisez votre demande (ou validez directement)",
-  med:"Écrivez votre question médicale",
-  fam:"Écrivez votre message / demande",
-  adm:"Écrivez votre question / demande",
-  other:"Écrivez votre question ou demande",
-  zoneD:"Où avez-vous mal ?",
-  zoneM:"Quel membre ?",
-  sens:"Comment ça fait ?"
-};
-const SENS=[
-  ["📌","Piqûre"],["🔥","Brûlure"],["🐜","Ça gratte"],["🧊","Engourdissement"],
-  ["🌫️","Douleur sourde"],["⚡","Douleur lancinante"],["➡️","Douleur irradiante"],
-  ["⏱️","Douleur constante"],["🔁","Douleur intermittente"]
-];
-const FACES=["😀","🙂","🙂","😐","😐","😟","😟","😣","😣","😭","😭"];
-let st=[{s:"home"}];
-const cur=()=>st[st.length-1];
-function zones(){
- const z=[["Tête",'<ellipse class="z" cx="150" cy="42" rx="38" ry="40"/>'],["Cou / gorge",'<rect class="z" x="124" y="96" width="52" height="34" rx="12"/>'],["Poitrine",'<rect class="z" x="96" y="144" width="108" height="76" rx="18"/>'],["Ventre",'<rect class="z" x="100" y="234" width="100" height="76" rx="18"/>']];
- [["gauche",190,257],["droite",110,43]].forEach(([n,lx,ax])=>{
-  z.push(["Bras "+n,`<rect class="z" x="${ax-24}" y="144" width="48" height="110" rx="24"/>`]);
-  z.push(["Main "+n,`<ellipse class="z" cx="${ax}" cy="296" rx="28" ry="27"/>`]);
-  z.push(["Jambe "+n,`<rect class="z" x="${lx-30}" y="330" width="60" height="170" rx="26"/>`]);
-  z.push(["Pied "+n,`<ellipse class="z" cx="${lx}" cy="556" rx="36" ry="24"/>`]);
- });
- return z.map(([l,t])=>t.replace("class=",'data-z="'+l+'" class=')).join("")+'<text x="257" y="130">gauche</text><text x="43" y="130">droite</text><text x="150" y="596" style="font-size:13px">gauche et droite = côtés du patient</text>';
-}
-const LET="ABCDEFGHIJKLMNOPQRSTUVWXYZ",AZ=["AZERTYUIOP","QSDFGHJKLM","WXCVBN"];
-const KB=c=>`<button data-a="key" data-v="${c.toLowerCase()}">${c}</button>`;
-const SPC=`<button class="w2 ctl" data-a="key" data-v=" ">Espace</button>`,END=`<button class="ctl" data-a="del">⌫</button><button class="ctl ok" data-a="done">✔</button>`;
-const KR=(r,c)=>`<div class="kr">${c?SPC:""}${r.split("").map(KB).join("")}${c?END:""}</div>`;
-function kbHTML(s){
- const abc=s.s==="abc";
- const row=`<div class="krow"><button class="lo" data-a="back">⬅</button><button class="sw" data-a="swap" data-v="${abc?"kbd":"abc"}">${abc?"⌨️ AZERTY":"🔤 A–Z"}</button><div id="tx" class="tx" data-ph="${AT[s.k]||AT.other}">${s.txt}</div><button class="st lo" data-a="stop">🛑</button></div>`;
- if(!abc)return row+`<div class="kb">${AZ.map((r,i)=>KR(r,i==2)).join("")}</div>`;
- return row+`<div class="abcP"><div class="abc">${LET.split("").map(KB).join("")}</div><div class="row3"><button data-a="key" data-v=" ">Espace</button><button data-a="del">⌫</button><button class="ok" data-a="done">✅ Terminé</button></div></div><div class="kb abcL">${[LET.slice(0,10),LET.slice(10,20),LET.slice(20)].map((r,i)=>KR(r,i==2)).join("")}</div>`;
-}
-function actionMenu(title,prefix,sub){
- const items=prefix==="fam_act"
-  ?[["📞","Appeler","=Je voudrais appeler : "+sub+"."],["🚪","Demander une visite","=Question sur la visite de : "+sub+"."],["💬","Donner / avoir des nouvelles","=Nouvelles concernant : "+sub+"."],["✍️","Écrire un message","abc:fam:"+sub]]
-  :[["📁","Documents / justificatif","=Demande de document pour : "+sub+"."],["💳","Facture / mutuelle","=Question financière / mutuelle : "+sub+"."],["📅","Délai / rendez-vous","=Question de délai / rendez-vous : "+sub+"."],["✍️","Écrire une demande","abc:adm:"+sub]];
- return `<h1>${title} – ${sub}</h1><div class="grid c2 big">`+
-  items.map(x=>`<button class="t" data-a="act" data-v="${x[2]}"><i>${x[0]}</i>${x[1]}</button>`).join("")+"</div>";
-}
-function speak(lines){
- if(!("speechSynthesis"in window))return;
- window.speechSynthesis.cancel();
- const u=new SpeechSynthesisUtterance(lines.slice(1).join(". ")||lines[0]);
- u.lang="fr-FR";window.speechSynthesis.speak(u);
-}
-function draw(){
- const s=cur(),m=document.getElementById("m"),T0=T[s.s];let h="";
- document.getElementById("back").disabled=st.length<2;
- document.getElementById("home").disabled=st.length<2;
- if(T0){
-  const showOther=!T0.noOther;
-  const n=T0.i.length+(showOther?1:0);
-  h=`<h1>${T0.t}</h1><div class="grid ${n>3?"c2":""} ${T0.big?"big":""}">`+
-    T0.i.map((x,k)=>`<button class="t" data-a="item" data-k="${k}"><i>${x[0]}</i>${x[1]}</button>`).join("")+
-    (showOther?'<button class="t" data-a="other"><i>❔</i>Autre</button>':"")+"</div>";
- }else if(s.s==="fam_act")h=actionMenu("Ma famille","fam_act",s.sub);
- else if(s.s==="adm_act")h=actionMenu("Administratif","adm_act",s.sub);
- else if(s.s==="body"){
-  h=`<h1>${s.k==="douleur"?"Où avez-vous mal ?":"Quel membre déplacer ?"}</h1><svg viewBox="0 0 300 600" role="img" aria-label="Schéma du corps">${zones()}</svg><button class="t n" data-a="zone" data-v="Autre endroit"><i>❔</i>Autre endroit</button>`;
- }else if(s.s==="int"){
-  h=`<h1>Quelle intensité ?</h1><div class="grid c2" style="grid-template-columns:repeat(3,1fr)">`+FACES.map((f,k)=>`<button class="t" style="border-color:hsl(${120-k*12} 65% 40%);border-width:4px" data-a="int" data-v="${k}"><i>${f}</i>${k}</button>`).join("")+"</div><p class='hint'>0 = aucune douleur · 10 = douleur extrême</p>";
- }else if(s.s==="sens"){
-  h=`<h1>Comment ça fait ?</h1><div class="grid c2">`+SENS.map(x=>`<button class="t" data-a="sens" data-v="${x[1]}"><i>${x[0]}</i>${x[1]}</button>`).join("")+'<button class="t" data-a="sens" data-v="Autre sensation"><i>❔</i>Autre sensation</button></div>';
- }else if(s.s==="abc"||s.s==="kbd"){
-  h=kbHTML(s);
- }else if(s.s==="sum"){
-  h=`<h1>Votre demande</h1><div class="sum">`+s.l.map(x=>`<p>${x}</p>`).join("")+`</div><div class="actRow"><button class="t n" data-a="speak"><i>🔊</i>Lire</button><button class="t n" data-a="home"><i>❌</i>Recommencer</button></div>`;
- }
- const kk=s.s==="kbd"||s.s==="abc";document.body.classList.toggle("kbd",kk);m.className=kk?"kbm":"";
- m.innerHTML=h;window.scrollTo(0,0);
-}
-function go(o){st.push(o);draw()}
-document.addEventListener("click",e=>{
- const b=e.target.closest("[data-a]");if(!b)return;
- const a=b.dataset.a,v=b.dataset.v,s=cur();
- if(a==="back"){if(st.length>1){st.pop();draw()}}
- else if(a==="home"){st=[{s:"home"}];draw()}
- else if(a==="flash")go({s:"sum",l:["Réponse rapide",v]});
- else if(a==="speak")speak(s.l);
- else if(a==="other")go({s:"abc",k:"other",cat:T[s.s]?.t||"Demande",txt:""});
- else if(a==="stop")document.getElementById("ostop").classList.add("on");
- else if(a==="close")document.querySelectorAll(".ov").forEach(o=>o.classList.remove("on"));
- else if(a==="act"){
-  if(v[0]==="=")go({s:"sum",l:[s.sub,v.slice(1)]});
-  else{const p=v.split(":");go({s:p[0],k:p[1],sub:p[2]||"",txt:""});}
- }
- else if(a==="item"){
-  const x=T[s.s].i[b.dataset.k][2];
-  if(x[0]==="=")go({s:"sum",l:[T[s.s].t,x.slice(1)]});
-  else if(x.startsWith("fam_act:"))go({s:"fam_act",sub:x.slice(8)});
-  else if(x.startsWith("adm_act:"))go({s:"adm_act",sub:x.slice(8)});
-  else if(x.startsWith("abc:")||x.startsWith("kbd:")){const p=x.split(":");go({s:p[0],k:p[1],cat:T[s.s].t,sub:p[2]||"",txt:""});}
-  else if(x.startsWith("body:"))go({s:"body",k:x.slice(5)});
-  else go({s:x});
- }
- else if(a==="zone")go({s:"abc",k:s.k==="douleur"?"zoneD":"zoneM",txt:""});
- else if(a==="int")go({s:"sens",z:s.z,n:v});
- else if(a==="sens"){if(v==="Autre sensation")go({s:"abc",k:"sens",z:s.z,n:s.n,txt:""});else go({s:"sum",l:["Douleur : "+s.z.toLowerCase(),s.n+" sur 10",v.toLowerCase()]})}
- else if(a==="swap"){st[st.length-1]={...s,s:v};draw()}
- else if(a==="key"){if(s.txt.length<120){s.txt+=v;const e=document.getElementById("tx");e.textContent=s.txt;e.scrollLeft=e.scrollWidth}}
- else if(a==="del"){s.txt=s.txt.slice(0,-1);const e=document.getElementById("tx");e.textContent=s.txt;e.scrollLeft=e.scrollWidth}
- else if(a==="done"){const t=s.txt.trim();
-  if(s.k==="ctc"){go({s:"sum",l:["Contacter : "+s.sub,t||"Je souhaite parler à : "+s.sub+"."]});return;}
-  if(!t)return;
-  if(s.k==="say")go({s:"sum",l:["Message",t]});
-  else if(s.k==="med")go({s:"sum",l:["Question médicale – "+s.sub,t]});
-  else if(s.k==="fam")go({s:"sum",l:["Ma famille – "+s.sub,t]});
-  else if(s.k==="adm")go({s:"sum",l:["Administratif – "+s.sub,t]});
-  else if(s.k==="other")go({s:"sum",l:[s.cat||"Demande",t]});
-  else if(s.k==="zoneD")go({s:"int",z:t});
-  else if(s.k==="zoneM")go({s:"sum",l:["Pouvez-vous déplacer ce membre :",t]});
-  else go({s:"sum",l:["Douleur : "+s.z.toLowerCase(),s.n+" sur 10",t]});}
-});
-document.getElementById("m").addEventListener("click",e=>{
- const z=e.target.closest("[data-z]");if(!z)return;
- const s=cur(),l=z.dataset.z;
- if(s.k==="douleur")go({s:"int",z:l});else go({s:"sum",l:["Pouvez-vous déplacer ce membre :",l.toLowerCase()]});
-});
-draw();
-</script>
-</body>
-</html>
+const I18N={
+fr:{
+  locale:"fr-BE",back:"Retour",home:"Accueil",stopMsg:"Merci d’arrêter.",close:"Fermer",
+  other:"Autre",otherZone:"Autre endroit",otherSens:"Autre sensation",
+  sumTitle:"Votre demande",read:"Lire",restart:"Recommencer",quick:"Réponse rapide",
+  scaleHint:"0 = aucune douleur · 10 = douleur extrême",
+  bodyPain:"Où avez-vous mal ?",bodyMove:"Quel membre déplacer ?",intensity:"Quelle intensité ?",sensTitle:"Comment ça fait ?",
+  sideHint:"gauche et droite = côtés du patient",outOf:"sur 10",painPrefix:"Douleur : ",movePrefix:"Pouvez-vous déplacer ce membre :",
+  contactPrefix:"Contacter : ",contactDefault:"Je souhaite parler à : ",doneLabel:"Terminé",spaceLabel:"Espace",
+  flash:[["Oui.","👍 Oui"],["Non.","👎 Non"],["Je ne sais pas.","🤷 Je ne sais pas"],["Je comprends.","✅ Je comprends"],["Ça ne va pas.","⚠️ Ça ne va pas"]],
+  AT:{say:"Écrivez votre message",ctc:"Précisez votre demande (ou validez directement)",med:"Écrivez votre question médicale",fam:"Écrivez votre message / demande",adm:"Écrivez votre question / demande",other:"Écrivez votre question ou demande",zoneD:"Où avez-vous mal ?",zoneM:"Quel membre ?",sens:"Comment ça fait ?"},
+  SENS:[["📌","Piqûre"],["🔥","Brûlure"],["🐜","Ça gratte"],["🧊","Engourdissement"],["🌫️","Douleur sourde"],["⚡","Douleur lancinante"],["➡️","Douleur irradiante"],["⏱️","Douleur constante"],["🔁","Douleur intermittente"]],
+  ZONES:{Tête:"Tête","Cou / gorge":"Cou / gorge",Poitrine:"Poitrine",Ventre:"Ventre","Bras gauche":"Bras gauche","Main gauche":"Main gauche","Jambe gauche":"Jambe gauche","Pied gauche":"Pied gauche","Bras droit":"Bras droit","Main droite":"Main droite","Jambe droite":"Jambe droite","Pied droit":"Pied droit",gauche:"gauche",droite:"droite"},
+  famMenu:{title:"Ma famille",items:[["📞","Appeler","=Je voudrais appeler : "],["🚪","Demander une visite","=Question sur la visite de : "],["💬","Donner / avoir des nouvelles","=Nouvelles concernant : "],["✍️","Écrire un message","abc:fam:"]]},
+  admMenu:{title:"Administratif",items:[["📁","Documents / justificatif","=Demande de document pour : "],["💳","Facture / mutuelle","=Question financière / mutuelle : "],["📅","Délai / rendez-vous","=Question de délai / rendez-vous : "],["✍️","Écrire une demande","abc:adm:"]]},
+  T:{
+    home:{t:"J’ai une question / demande à propos de :",i:[["🩺","Moi et Ma Santé","sante"],["📞","Je veux contacter quelqu’un","contacter"],["📄","Administratif","admin"]]},
+    contacter:{t:"Je veux contacter :",i:[["👨‍👩‍👧‍👦","Famille","famille"],["👨‍⚕️","Médecin","abc:ctc:Médecin"],["👩‍⚕️","Infirmier","abc:ctc:Infirmier"],["🤝","Assistant social","abc:ctc:Assistant social"],["🦴","Kiné","abc:ctc:Kiné"]]},
+    famille:{t:"Ma famille",i:[["💑","Époux(se)","fam_act:Époux(se)"],["👶","Fils / Fille","fam_act:Fils / Fille"],["🧑","Frère / Sœur","fam_act:Frère / Sœur"]]},
+    sante:{t:"Moi et Ma Santé",i:[["😣","Inconfort","inconfort"],["🤒","Douleur","body:douleur"],["🩺","Question médicale","soignant"],["🫁","Symptômes","symptomes"],["🏥","Soins & opération","soins"]]},
+    soignant:{t:"Question médicale – Parler à :",i:[["👨‍⚕️","Médecin","abc:med:Médecin"],["👩‍⚕️","Infirmière / Infirmier","abc:med:Infirmière / Infirmier"],["🦴","Kinésithérapeute","abc:med:Kinésithérapeute"],["🧠","Psychologue","abc:med:Psychologue"]]},
+    symptomes:{t:"Symptômes",i:[["😮‍💨","Difficulté à respirer","=J’ai du mal à respirer."],["🤢","Nausée / vomissements","=J’ai des nausées ou envie de vomir."],["💫","Vertiges","=J’ai des vertiges / la tête qui tourne."],["🌡️","Fièvre","=J’ai l’impression d’avoir de la fièvre."],["🥶","Tremblements","=J’ai des tremblements."],["🥤","Difficulté à avaler","=J’ai du mal à avaler."],["👁️","Troubles de la vue","=J’ai du mal à voir."],["👂","Troubles de l’audition","=J’ai du mal à entendre."],["🪫","Faiblesse / malaise","=Je me sens très faible / au bord du malaise."]]},
+    soins:{t:"Soins & opération",i:[["💧","Perfusion / cathéter","=Question ou gêne : perfusion / cathéter."],["🧪","Prise de sang","=Question : prise de sang."],["🩹","Pansement / cicatrice","=Question ou gêne : pansement / cicatrice."],["🔌","Sonde / drain","=Question ou gêne : sonde / drain."],["🫀","Électrodes / oxymètre","=Gêne : électrodes / oxymètre / brassard."],["😷","Masque / oxygène","=Gêne ou question : masque / oxygène."],["🛏️","Bloc / réveil / soins intensifs","=Question sur le bloc, le réveil ou les soins intensifs."],["🪪","Bracelet / identité","=Vérification : bracelet d’identité."]]},
+    admin:{t:"Administratif",i:[["🏠","Maison","adm_act:Maison"],["💼","Travail","adm_act:Travail"],["💶","Financier","adm_act:Financier"],["📋","Administratif autre","adm_act:Administratif autre"]]},
+    inconfort:{t:"Inconfort",i:[["🛏️","Position","position"],["🛋️","Confort","confort"],["😮‍💨","Bouche","bouche"],["🔊","Environnement / Bruit","env"]]},
+    env:{t:"Environnement / Bruit",i:[["🔇","Trop bruyant","=Il y a trop de bruit autour de moi."],["🔔","Sonnette","=J’ai besoin de la sonnette à portée."],["🎵","Musique","=Je voudrais de la musique."],["📺","Télé / tablette","=Je voudrais la télé ou ma tablette."]]},
+    position:{t:"Position",i:[["⬅️","Me tourner sur le côté gauche","=Je voudrais qu’on me tourne sur mon côté gauche."],["➡️","Me tourner sur le côté droit","=Je voudrais qu’on me tourne sur mon côté droit."],["⬆️","Relever le lit","=Je voudrais qu’on relève le lit."],["⬇️","Abaisser le lit","=Je voudrais qu’on abaisse le lit."],["🦵","Déplacer un membre","body:membre"]]},
+    confort:{t:"Confort",i:[["🥵","J’ai chaud","=J’ai chaud."],["🥶","J’ai froid","=J’ai froid."],["🛏️","Couverture","=Je voudrais une couverture."],["🛏️","Oreiller","=Je voudrais un oreiller."],["👓","Lunettes","=Je voudrais mes lunettes."],["💡","Plus de lumière","=Je voudrais plus de lumière."],["🌙","Moins de lumière","=Je voudrais moins de lumière."]]},
+    bouche:{t:"Bouche",i:[["💧","Bouche sèche","=J’ai la bouche sèche."],["😮‍💨","Aspirer","=J’ai besoin qu’on m’aspire."]]}
+  }
+},
+nl:{
+  locale:"nl-BE",back:"Terug",home:"Start",stopMsg:"Gelieve te stoppen.",close:"Sluiten",
+  other:"Anders",otherZone:"Andere plaats",otherSens:"Ander gevoel",
+  sumTitle:"Uw vraag",read:"Voorlezen",restart:"Opnieuw",quick:"Snel antwoord",
+  scaleHint:"0 = geen pijn · 10 = extreme pijn",
+  bodyPain:"Waar heeft u pijn?",bodyMove:"Welk lichaamsdeel bewegen?",intensity:"Hoe hevig is de pijn?",sensTitle:"Hoe voelt het?",
+  sideHint:"links en rechts = zijden van de patiënt",outOf:"op 10",painPrefix:"Pijn: ",movePrefix:"Kunt u dit lichaamsdeel bewegen:",
+  contactPrefix:"Contact: ",contactDefault:"Ik wil spreken met: ",doneLabel:"Klaar",spaceLabel:"Spatie",
+  flash:[["Ja.","👍 Ja"],["Nee.","👎 Nee"],["Ik weet het niet.","🤷 Ik weet het niet"],["Ik begrijp het.","✅ Ik begrijp het"],["Het gaat niet.","⚠️ Het gaat niet"]],
+  AT:{say:"Schrijf uw bericht",ctc:"Geef uitleg (of bevestig meteen)",med:"Schrijf uw medische vraag",fam:"
