@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Tableau de communication – v2.2 (corps sur un écran, AZERTY)</title>
+<meta name="claude:search" content="Prototype de tableau de communication à boutons pour patients de soins intensifs, utilisable sur téléphone. Le patient touche de grands boutons pour signaler une douleur (corps, intensité, sensation) ou un inconfort (position, confort, bouche). Sobre, très contrasté, grands boutons.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eef3f6;--card:#fff;--ink:#10232e;--mut:#4d6270;--bd:#b9c9d3;--pri:#0b5f7a;--pri2:#e1f0f5;--call:#b45309;--stop:#c0261c;--zone:#d5e4ec;--sel:#0b5f7a;box-sizing:border-box;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c171d;--card:#16262f;--ink:#eaf3f7;--mut:#9fb4c0;--bd:#30464f;--pri:#4fb8d6;--pri2:#1b3441;--call:#f59e0b;--stop:#ef4a3f;--zone:#2b4350;--sel:#4fb8d6;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0c171d;--card:#16262f;--ink:#eaf3f7;--mut:#9fb4c0;--bd:#30464f;--pri:#4fb8d6;--pri2:#1b3441;--call:#f59e0b;--stop:#ef4a3f;--zone:#2b4350;--sel:#4fb8d6;color-scheme:dark}
+html,body{height:100%;margin:0}body{height:100dvh}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:8px;padding:10px;background:var(--bg)}
+header button{min-height:56px;border-radius:14px;border:2px solid var(--bd);background:var(--card);color:var(--ink);font-weight:700;font-size:15px;line-height:1.1;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+header button span{font-size:22px}
+header button:disabled{opacity:.35}
+#stop{background:var(--stop);border-color:var(--stop);color:#fff}
+main{flex:1;display:flex;flex-direction:column;padding:4px 12px 16px;gap:12px;min-height:0}
+h1{margin:4px 2px 0;font-size:23px;line-height:1.22}
+.grid{flex:1;display:grid;gap:12px;grid-auto-rows:1fr;grid-template-columns:1fr}
+.grid.c2{grid-template-columns:1fr 1fr}
+.t{border-radius:20px;border:2px solid var(--bd);background:var(--card);color:var(--ink);font-weight:700;font-size:21px;line-height:1.2;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px;min-height:92px;text-align:center}
+.t i{font-style:normal;font-size:38px}
+.t:active,.t:focus-visible{background:var(--pri);color:#fff;border-color:var(--pri);outline:none}
+.big .t{font-size:26px}.big .t i{font-size:56px}
+.n{min-height:64px}.n i{font-size:26px}
+.hint{margin:0 2px;color:var(--mut);font-size:15px}
+svg{width:100%;flex:1;min-height:0;display:block}
+.z{fill:var(--zone);stroke:var(--bd);stroke-width:2;cursor:pointer}
+.z:active{fill:var(--sel)}
+svg text{fill:var(--mut);font:700 17px system-ui,sans-serif;text-anchor:middle;pointer-events:none}
+.sum{flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:8px 4px}
+.sum p{margin:0;font-size:32px;line-height:1.2;font-weight:800}
+.tx{min-height:72px;border:3px solid var(--pri);border-radius:16px;background:var(--card);padding:12px 14px;font-size:30px;font-weight:700;line-height:1.2;word-break:break-word}
+.kb{flex:1;display:flex;flex-direction:column;gap:6px;min-height:0}.kr{flex:1;display:flex;gap:5px;justify-content:center}.kr button{flex:0 0 calc((100% - 45px)/10);border-radius:10px;border:2px solid var(--bd);background:var(--card);color:var(--ink);font-weight:700;font-size:24px;font-family:inherit;padding:0}.kr button:active{background:var(--pri);color:#fff}
+.abc button,.row3 button{border-radius:12px;border:2px solid var(--bd);background:var(--card);color:var(--ink);font-weight:700;font-size:26px;font-family:inherit;min-height:56px;padding:0}
+.abc button:active,.row3 button:active{background:var(--pri);color:#fff}
+.row3{display:grid;grid-template-columns:1.2fr .8fr 1.5fr;gap:8px}
+.row3 button{font-size:20px;min-height:64px}
+.row3 .ok{background:var(--pri);color:#fff;border-color:var(--pri)}
+.kbm{padding:4px 6px;gap:6px}
+.krow{flex:none;display:flex;gap:6px;height:38px}
+.krow button{flex:none;min-width:50px;border-radius:10px;border:2px solid var(--bd);background:var(--card);color:var(--ink);font-size:18px;font-family:inherit;padding:0}
+.krow .st{background:var(--stop);border-color:var(--stop)}
+.krow .tx{flex:1;min-height:0;height:38px;line-height:34px;font-size:16px;padding:0 10px;border-width:2px;border-radius:10px;white-space:pre;overflow:hidden;box-sizing:border-box}
+.krow .tx:empty::before{content:attr(data-ph);color:var(--mut);font-weight:600}
+.krow .sw{min-width:0;padding:0 12px;font-size:15px;font-weight:700}
+.abcP{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+.abc{flex:1;min-height:0;display:grid;grid-template-columns:repeat(6,1fr);gap:8px;grid-auto-rows:1fr}
+.kbm .kr{gap:5px}.kbm .kr button{font-size:clamp(20px,4.6vw,38px)}
+.kr button.w2{flex-basis:calc((100% - 45px)/5 + 5px);font-size:clamp(14px,2.8vw,24px)}
+.kr button.ctl{border-color:var(--pri)}.kr button.ok{background:var(--pri);color:#fff}
+.rot{display:none;flex:1;align-items:center;justify-content:center;text-align:center;flex-direction:column;gap:14px;font-size:24px;font-weight:700;padding:24px}.rot i{font-style:normal;font-size:64px}
+@media (orientation:portrait){.lo,.abcL{display:none}}
+@media (orientation:landscape){body.kbd header{display:none}.abcP{display:none}}
+.ov{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;color:#fff;font-weight:800}
+.ov.on{display:flex}
+#ostop{background:var(--stop)}
+.ov b{font-size:52px;line-height:1.1}.ov span{font-size:22px}.ov small{font-size:14px;font-weight:600;opacity:.9}
+.ov button{margin-top:10px;min-height:56px;padding:0 28px;border-radius:14px;border:2px solid #fff;background:transparent;color:#fff;font-weight:700;font-size:18px;font-family:inherit}
+</style>
+</head>
+<body>
+<header>
+<button id="back" data-a="back"><span>⬅️</span>Retour</button>
+<button id="home" data-a="home"><span>🏠</span>Accueil</button>
+<button id="stop" data-a="stop"><span>🛑</span>STOP</button>
+</header>
+<main id="m"></main>
+<div class="ov" id="ostop"><b>🛑 STOP</b><span>Merci d’arrêter.</span><button data-a="close">Fermer</button></div>
+<script>
+const T={
+home:{t:"J’ai une question / demande à propos de :",big:1,noOther:1,i:[
+  ["🩺","Moi et Ma Santé","sante"],
+  ["👨‍👩‍👧‍👦","Ma famille","famille"],
+  ["📄","Administratif","admin"]
+]},
+sante:{t:"Moi et Ma Santé",big:1,noOther:1,i:[
+  ["😣","Inconfort","inconfort"],
+  ["🤒","Douleur","body:douleur"],
+  ["🩺","Question médicale","abc:med"]
+]},
+famille:{t:"Ma famille",big:1,i:[
+  ["💑","Époux(se)","abc:fam:Époux(se)"],
+  ["👶","Fils / Fille","abc:fam:Fils / Fille"],
+  ["🧑","Frère / Sœur","abc:fam:Frère / Sœur"]
+]},
+admin:{t:"Administratif",big:1,noOther:1,i:[
+  ["🏠","Maison","abc:adm:Maison"],
+  ["💼","Travail","abc:adm:Travail"],
+  ["💶","Financier","abc:adm:Financier"],
+  ["📋","Administratif autre","abc:adm:Administratif autre"]
+]},
+inconfort:{t:"Inconfort",big:1,i:[
+  ["🛏️","Position","position"],
+  ["🛋️","Confort","confort"],
+  ["😮‍💨","Bouche","bouche"]
+]},
+position:{t:"Position",i:[
+  ["⬅️","Me tourner sur le côté gauche","=Je voudrais qu’on me tourne sur mon côté gauche."],
+  ["➡️","Me tourner sur le côté droit","=Je voudrais qu’on me tourne sur mon côté droit."],
+  ["⬆️","Relever le lit","=Je voudrais qu’on relève le lit."],
+  ["⬇️","Abaisser le lit","=Je voudrais qu’on abaisse le lit."],
+  ["🦵","Déplacer un membre","body:membre"]
+]},
+confort:{t:"Confort",i:[
+  ["🥵","J’ai chaud","=J’ai chaud."],
+  ["🥶","J’ai froid","=J’ai froid."],
+  ["🛏️","Couverture","=Je voudrais une couverture."],
+  ["🛏️","Oreiller","=Je voudrais un oreiller."],
+  ["👓","Lunettes","=Je voudrais mes lunettes."],
+  ["💡","Plus de lumière","=Je voudrais plus de lumière."],
+  ["🌙","Moins de lumière","=Je voudrais moins de lumière."]
+]},
+bouche:{t:"Bouche",big:1,i:[
+  ["💧","Bouche sèche","=J’ai la bouche sèche."],
+  ["😮‍💨","Aspirer","=J’ai besoin qu’on m’aspire."]
+]}
+};
+const AT={
+  say:"Écrivez votre message",
+  med:"Écrivez votre question médicale",
+  fam:"Écrivez votre message / demande",
+  adm:"Écrivez votre question / demande",
+  other:"Écrivez votre question ou demande",
+  zoneD:"Où avez-vous mal ?",
+  zoneM:"Quel membre ?",
+  sens:"Comment ça fait ?"
+};
+const SENS=[["📌","Piqûre"],["🔥","Brûlure"],["🐜","Ça gratte"],["🧊","Engourdissement"],["🌫️","Douleur sourde"]];
+const FACES=["😀","🙂","🙂","😐","😐","😟","😟","😣","😣","😭","😭"];
+let st=[{s:"home"}];
+const cur=()=>st[st.length-1];
+function zones(){
+ const z=[["Tête",'<ellipse class="z" cx="150" cy="42" rx="38" ry="40"/>'],["Cou / gorge",'<rect class="z" x="124" y="96" width="52" height="34" rx="12"/>'],["Poitrine",'<rect class="z" x="96" y="144" width="108" height="76" rx="18"/>'],["Ventre",'<rect class="z" x="100" y="234" width="100" height="76" rx="18"/>']];
+ [["gauche",190,257],["droite",110,43]].forEach(([n,lx,ax])=>{
+  z.push(["Bras "+n,`<rect class="z" x="${ax-24}" y="144" width="48" height="110" rx="24"/>`]);
+  z.push(["Main "+n,`<ellipse class="z" cx="${ax}" cy="296" rx="28" ry="27"/>`]);
+  z.push(["Jambe "+n,`<rect class="z" x="${lx-30}" y="330" width="60" height="170" rx="26"/>`]);
+  z.push(["Pied "+n,`<ellipse class="z" cx="${lx}" cy="556" rx="36" ry="24"/>`]);
+ });
+ return z.map(([l,t])=>t.replace("class=",'data-z="'+l+'" class=')).join("")+'<text x="257" y="130">gauche</text><text x="43" y="130">droite</text><text x="150" y="596" style="font-size:13px">gauche et droite = côtés du patient</text>';
+}
+const LET="ABCDEFGHIJKLMNOPQRSTUVWXYZ",AZ=["AZERTYUIOP","QSDFGHJKLM","WXCVBN"];
+const KB=c=>`<button data-a="key" data-v="${c.toLowerCase()}">${c}</button>`;
+const SPC=`<button class="w2 ctl" data-a="key" data-v=" ">Espace</button>`,END=`<button class="ctl" data-a="del">⌫</button><button class="ctl ok" data-a="done">✔</button>`;
+const KR=(r,c)=>`<div class="kr">${c?SPC:""}${r.split("").map(KB).join("")}${c?END:""}</div>`;
+function kbHTML(s){
+ const abc=s.s==="abc";
+ const row=`<div class="krow"><button class="lo" data-a="back">⬅</button><button class="sw" data-a="swap" data-v="${abc?"kbd":"abc"}">${abc?"⌨️ AZERTY":"🔤 A–Z"}</button><div id="tx" class="tx" data-ph="${AT[s.k]||AT.other}">${s.txt}</div><button class="st lo" data-a="stop">🛑</button></div>`;
+ if(!abc)return row+`<div class="kb">${AZ.map((r,i)=>KR(r,i==2)).join("")}</div>`;
+ return row+`<div class="abcP"><div class="abc">${LET.split("").map(KB).join("")}</div><div class="row3"><button data-a="key" data-v=" ">Espace</button><button data-a="del">⌫</button><button class="ok" data-a="done">✅ Terminé</button></div></div><div class="kb abcL">${[LET.slice(0,10),LET.slice(10,20),LET.slice(20)].map((r,i)=>KR(r,i==2)).join("")}</div>`;
+}
+function draw(){
+ const s=cur(),m=document.getElementById("m"),T0=T[s.s];let h="";
+ document.getElementById("back").disabled=st.length<2;
+ document.getElementById("home").disabled=st.length<2;
+ if(T0){
+  const showOther=!T0.noOther;
+  const n=T0.i.length+(showOther?1:0);
+  h=`<h1>${T0.t}</h1><div class="grid ${n>3?"c2":""} ${T0.big?"big":""}">`+
+    T0.i.map((x,k)=>`<button class="t" data-a="item" data-k="${k}"><i>${x[0]}</i>${x[1]}</button>`).join("")+
+    (showOther?'<button class="t" data-a="other"><i>❔</i>Autre</button>':"")+
+    "</div>";
+ }else if(s.s==="body"){
+  h=`<h1>${s.k==="douleur"?"Où avez-vous mal ?":"Quel membre déplacer ?"}</h1><svg viewBox="0 0 300 600" role="img" aria-label="Schéma du corps">${zones()}</svg><button class="t n" data-a="zone" data-v="Autre endroit"><i>❔</i>Autre endroit</button>`;
+ }else if(s.s==="int"){
+  h=`<h1>Quelle intensité ?</h1><div class="grid c2" style="grid-template-columns:repeat(3,1fr)">`+FACES.map((f,k)=>`<button class="t" style="border-color:hsl(${120-k*12} 65% 40%);border-width:4px" data-a="int" data-v="${k}"><i>${f}</i>${k}</button>`).join("")+"</div><p class='hint'>0 = aucune douleur · 10 = douleur extrême</p>";
+ }else if(s.s==="sens"){
+  h=`<h1>Comment ça fait ?</h1><div class="grid c2">`+SENS.map(x=>`<button class="t" data-a="sens" data-v="${x[1]}"><i>${x[0]}</i>${x[1]}</button>`).join("")+'<button class="t" data-a="sens" data-v="Autre sensation"><i>❔</i>Autre sensation</button></div>';
+ }else if(s.s==="abc"||s.s==="kbd"){
+  h=kbHTML(s);
+ }else if(s.s==="sum"){
+  h=`<h1>Votre demande</h1><div class="sum">`+s.l.map(x=>`<p>${x}</p>`).join("")+`</div><button class="t n" data-a="home"><i>❌</i>Erreur, recommencer</button>`;
+ }
+ const kk=s.s==="kbd"||s.s==="abc";document.body.classList.toggle("kbd",kk);m.className=kk?"kbm":"";
+ m.innerHTML=h;window.scrollTo(0,0);
+}
+function go(o){st.push(o);draw()}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-a]");if(!b)return;
+ const a=b.dataset.a,v=b.dataset.v,s=cur();
+ if(a==="back"){if(st.length>1){st.pop();draw()}}
+ else if(a==="home"){st=[{s:"home"}];draw()}
+ else if(a==="other")go({s:"abc",k:"other",cat:T[s.s]?.t||"Demande",txt:""});
+ else if(a==="stop")document.getElementById("ostop").classList.add("on");
+ else if(a==="close")document.querySelectorAll(".ov").forEach(o=>o.classList.remove("on"));
+ else if(a==="item"){
+  const item=T[s.s].i[b.dataset.k],x=item[2];
+  if(x[0]==="=")go({s:"sum",l:[T[s.s].t,x.slice(1)]});
+  else if(x.startsWith("abc:")||x.startsWith("kbd:")){
+   const p=x.split(":");
+   go({s:p[0],k:p[1],cat:T[s.s].t,sub:p[2]||"",txt:""});
+  }
+  else if(x.startsWith("body:"))go({s:"body",k:x.slice(5)});
+  else go({s:x});
+ }
+ else if(a==="zone")go({s:"abc",k:s.k==="douleur"?"zoneD":"zoneM",txt:""});
+ else if(a==="int")go({s:"sens",z:s.z,n:v});
+ else if(a==="sens"){if(v==="Autre sensation")go({s:"abc",k:"sens",z:s.z,n:s.n,txt:""});else go({s:"sum",l:["Douleur : "+s.z.toLowerCase(),s.n+" sur 10",v.toLowerCase()]})}
+ else if(a==="swap"){st[st.length-1]={...s,s:v};draw()}
+ else if(a==="key"){if(s.txt.length<120){s.txt+=v;const e=document.getElementById("tx");e.textContent=s.txt;e.scrollLeft=e.scrollWidth}}
+ else if(a==="del"){s.txt=s.txt.slice(0,-1);const e=document.getElementById("tx");e.textContent=s.txt;e.scrollLeft=e.scrollWidth}
+ else if(a==="done"){const t=s.txt.trim();if(!t)return;
+  if(s.k==="say")go({s:"sum",l:[t]});
+  else if(s.k==="med")go({s:"sum",l:["Question médicale",t]});
+  else if(s.k==="fam")go({s:"sum",l:["Ma famille – "+s.sub,t]});
+  else if(s.k==="adm")go({s:"sum",l:["Administratif – "+s.sub,t]});
+  else if(s.k==="other")go({s:"sum",l:[s.cat||"Demande",t]});
+  else if(s.k==="zoneD")go({s:"int",z:t});
+  else if(s.k==="zoneM")go({s:"sum",l:["Pouvez-vous déplacer ce membre :",t]});
+  else go({s:"sum",l:["Douleur : "+s.z.toLowerCase(),s.n+" sur 10",t]});}
+});
+document.getElementById("m").addEventListener("click",e=>{
+ const z=e.target.closest("[data-z]");if(!z)return;
+ const s=cur(),l=z.dataset.z;
+ if(s.k==="douleur")go({s:"int",z:l});else go({s:"sum",l:["Pouvez-vous déplacer ce membre :",l.toLowerCase()]});
+});
+draw();
+</script>
+</body>
+</html>
