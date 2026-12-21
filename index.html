@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Tableau de communication – v2.3 (complet, AZERTY)</title>
+<title>Tableau de communication – v2.4 (complet, AZERTY)</title>
 <meta name="claude:search" content="Prototype de tableau de communication à boutons pour patients de soins intensifs, utilisable sur téléphone. Le patient touche de grands boutons pour signaler une douleur (corps, intensité, sensation) ou un inconfort (position, confort, bouche). Sobre, très contrasté, grands boutons.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -86,8 +86,20 @@ svg text{fill:var(--mut);font:700 17px system-ui,sans-serif;text-anchor:middle;p
 const T={
 home:{t:"J’ai une question / demande à propos de :",big:1,noOther:1,i:[
   ["🩺","Moi et Ma Santé","sante"],
-  ["👨‍👩‍👧‍👦","Ma famille","famille"],
+  ["📞","Je veux contacter quelqu’un","contacter"],
   ["📄","Administratif","admin"]
+]},
+contacter:{t:"Je veux contacter :",big:1,i:[
+  ["👨‍👩‍👧‍👦","Famille","famille"],
+  ["👨‍⚕️","Médecin","abc:ctc:Médecin"],
+  ["👩‍⚕️","Infirmier","abc:ctc:Infirmier"],
+  ["🤝","Assistant social","abc:ctc:Assistant social"],
+  ["🦴","Kiné","abc:ctc:Kiné"]
+]},
+famille:{t:"Ma famille",big:1,i:[
+  ["💑","Époux(se)","fam_act:Époux(se)"],
+  ["👶","Fils / Fille","fam_act:Fils / Fille"],
+  ["🧑","Frère / Sœur","fam_act:Frère / Sœur"]
 ]},
 sante:{t:"Moi et Ma Santé",big:1,noOther:1,i:[
   ["😣","Inconfort","inconfort"],
@@ -122,11 +134,6 @@ soins:{t:"Soins & opération",i:[
   ["😷","Masque / oxygène","=Gêne ou question : masque / oxygène."],
   ["🛏️","Bloc / réveil / soins intensifs","=Question sur le bloc, le réveil ou les soins intensifs."],
   ["🪪","Bracelet / identité","=Vérification : bracelet d’identité."]
-]},
-famille:{t:"Ma famille",big:1,i:[
-  ["💑","Époux(se)","fam_act:Époux(se)"],
-  ["👶","Fils / Fille","fam_act:Fils / Fille"],
-  ["🧑","Frère / Sœur","fam_act:Frère / Sœur"]
 ]},
 admin:{t:"Administratif",big:1,noOther:1,i:[
   ["🏠","Maison","adm_act:Maison"],
@@ -169,6 +176,7 @@ bouche:{t:"Bouche",big:1,i:[
 };
 const AT={
   say:"Écrivez votre message",
+  ctc:"Précisez votre demande (ou validez directement)",
   med:"Écrivez votre question médicale",
   fam:"Écrivez votre message / demande",
   adm:"Écrivez votre question / demande",
@@ -274,7 +282,9 @@ document.addEventListener("click",e=>{
  else if(a==="swap"){st[st.length-1]={...s,s:v};draw()}
  else if(a==="key"){if(s.txt.length<120){s.txt+=v;const e=document.getElementById("tx");e.textContent=s.txt;e.scrollLeft=e.scrollWidth}}
  else if(a==="del"){s.txt=s.txt.slice(0,-1);const e=document.getElementById("tx");e.textContent=s.txt;e.scrollLeft=e.scrollWidth}
- else if(a==="done"){const t=s.txt.trim();if(!t)return;
+ else if(a==="done"){const t=s.txt.trim();
+  if(s.k==="ctc"){go({s:"sum",l:["Contacter : "+s.sub,t||"Je souhaite parler à : "+s.sub+"."]});return;}
+  if(!t)return;
   if(s.k==="say")go({s:"sum",l:["Message",t]});
   else if(s.k==="med")go({s:"sum",l:["Question médicale – "+s.sub,t]});
   else if(s.k==="fam")go({s:"sum",l:["Ma famille – "+s.sub,t]});
